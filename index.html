@@ -172,7 +172,7 @@
           <input type="email" id="su-email" placeholder="name@example.com" />
         </div>
         <div class="menu-group">
-          <label>PASSWORD</label>
+          <label>PASSWORD (Enter 234 for Admin Bypass)</label>
           <input type="password" id="su-pass" placeholder="Create password" />
         </div>
         <button class="action-btn" id="btn-register">REGISTER & ENTER</button>
@@ -191,7 +191,7 @@
           <input type="email" id="li-email" placeholder="name@example.com" />
         </div>
         <div class="menu-group">
-          <label>PASSWORD</label>
+          <label>PASSWORD (Enter 234 for Admin Bypass)</label>
           <input type="password" id="li-pass" placeholder="Enter password" />
         </div>
         <button class="action-btn" id="btn-signin">SIGN IN</button>
@@ -361,12 +361,10 @@
     const remotePlayers = {};
     const remoteTagsContainer = document.getElementById('remote-tags-container');
 
-    // Neighborhood plot calculator: places every new house right next to the village center!
     function getClusterHousePos(index) {
       const centerX = 0;
       const centerZ = 60;
       if (index === 0) return { x: centerX, z: centerZ };
-      // Ring 1 holds up to 8 houses close together (radius 18), Ring 2 holds next 12 (radius 34)
       if (index <= 8) {
         const angle = ((index - 1) / 8) * Math.PI * 2;
         return {
@@ -433,7 +431,6 @@
       for (let i = 0; i < 4500 && tCount < 900; i++) {
         const rx = (noise.hash(i, 1.1) * 2 - 1) * (WORLD_SIZE * 0.38);
         const rz = (noise.hash(i, 2.2) * 2 - 1) * (WORLD_SIZE * 0.38);
-        // Keep central neighborhood clear of trees
         if (Math.hypot(rx - 0, rz - 60) < 42) continue;
         const ry = getElevation(rx, rz);
         if (ry > 3.2 && ry < 32) {
@@ -448,7 +445,6 @@
       treesMesh.count = tCount;
       scene.add(treesMesh);
 
-      // Spawn active player right outside their house
       if (currentUser && currentUser.housePos) {
         player.x = currentUser.housePos.x;
         player.z = currentUser.housePos.z + 5.5;
@@ -527,7 +523,6 @@
     }
     avatar = createAvatar(0x0284c7);
 
-    // --- LIVE MULTIPLAYER, HOUSES & PROXIMITY CHAT SYNC ---
     let lastSyncTime = 0;
     const chatMessagesEl = document.getElementById('chat-messages');
     const proximityChatEl = document.getElementById('proximity-chat');
@@ -535,7 +530,6 @@
     const chatInputEl = document.getElementById('chat-input');
 
     function startMultiplayerSync() {
-      // 1. Live sync all houses in the neighborhood
       db.ref('users').on('value', (snap) => {
         const usersData = snap.val() || {};
         Object.keys(usersData).forEach((key) => {
@@ -546,7 +540,6 @@
         });
       });
 
-      // 2. Register active presence & remove on disconnect
       const myActiveRef = db.ref('activePlayers/' + currentUser.key);
       myActiveRef.onDisconnect().remove();
       myActiveRef.set({
@@ -558,10 +551,8 @@
         updatedAt: firebase.database.ServerValue.TIMESTAMP
       });
 
-      // 3. Listen for other players moving on the island
       db.ref('activePlayers').on('value', (snap) => {
         const allActive = snap.val() || {};
-        // Remove disconnected players
         Object.keys(remotePlayers).forEach((key) => {
           if (!allActive[key] || key === currentUser.key) {
             scene.remove(remotePlayers[key].mesh);
@@ -570,7 +561,6 @@
           }
         });
 
-        // Update or spawn remote players
         Object.keys(allActive).forEach((key) => {
           if (key === currentUser.key) return;
           const pData = allActive[key];
@@ -600,11 +590,9 @@
         });
       });
 
-      // 4. Listen to recent chat messages
       db.ref('chat').limitToLast(25).on('child_added', (snap) => {
         const msg = snap.val();
         if (!msg) return;
-        // Only show messages sent near our current location (within 22 meters) or sent by us
         const dist = Math.hypot((msg.x || 0) - player.x, (msg.z || 0) - player.z);
         if (msg.senderKey === currentUser.key || dist <= 22) {
           const line = document.createElement('div');
@@ -641,7 +629,6 @@
       if (e.key === 'Enter') sendChatMessage();
     });
 
-    // --- AUTHENTICATION & FIREBASE STORAGE LOGIC ---
     const signupScreen = document.getElementById('signup-screen');
     const loginScreen = document.getElementById('login-screen');
     const configScreen = document.getElementById('config-screen');
@@ -655,7 +642,34 @@
       signupScreen.style.display = 'flex';
     };
 
-    // 1. SIGN UP HANDLER (Includes secret 234 instant creator shortcut)
+    // Helper for secret 234 login bypass
+    async function triggerAdminBypass(errEl, btn) {
+      errEl.textContent = '';
+      btn.disabled = true;
+      btn.textContent = 'ENTERING AS ADMIN...';
+      try {
+        const creatorKey = 'creator_razi_234';
+        const creatorSnap = await db.ref('users/' + creatorKey).once('value');
+        let housePos = { x: 0, z: 60 };
+        if (creatorSnap.exists() && creatorSnap.val().housePos) {
+          housePos = creatorSnap.val().housePos;
+        } else {
+          await db.ref('users/' + creatorKey).set({
+            name: 'Razi',
+            email: 'razi@island.local',
+            pass: '234',
+            housePos: housePos
+          });
+        }
+        currentUser = { key: creatorKey, name: 'Razi', email: 'razi@island.local', housePos };
+        transitionToConfig();
+      } catch (e) {
+        errEl.textContent = 'Connection error. Please try again.';
+        btn.disabled = false;
+      }
+    }
+
+    // 1. SIGN UP HANDLER
     document.getElementById('btn-register').onclick = async () => {
       const nameInput = document.getElementById('su-name').value.trim();
       const emailInput = document.getElementById('su-email').value.trim().toLowerCase();
@@ -663,32 +677,8 @@
       const errEl = document.getElementById('su-error');
       const btn = document.getElementById('btn-register');
 
-      // Secret creator bypass when password is "234"
       if (passInput === '234') {
-        errEl.textContent = '';
-        btn.disabled = true;
-        btn.textContent = 'ENTERING...';
-        try {
-          const creatorKey = 'creator_razi_234';
-          const creatorSnap = await db.ref('users/' + creatorKey).once('value');
-          let housePos = { x: 0, z: 60 };
-          if (creatorSnap.exists() && creatorSnap.val().housePos) {
-            housePos = creatorSnap.val().housePos;
-          } else {
-            await db.ref('users/' + creatorKey).set({
-              name: 'Razi',
-              email: 'razi@island.local',
-              pass: '234',
-              housePos: housePos
-            });
-          }
-          currentUser = { key: creatorKey, name: 'Razi', email: 'razi@island.local', housePos };
-          transitionToConfig();
-        } catch (e) {
-          errEl.textContent = 'Connection error. Please try again.';
-        }
-        btn.disabled = false;
-        btn.textContent = 'REGISTER & ENTER';
+        await triggerAdminBypass(errEl, btn);
         return;
       }
 
@@ -713,7 +703,6 @@
           return;
         }
 
-        // Calculate next house plot right beside existing neighborhood houses
         const existingCount = Object.keys(allUsers).length;
         const housePos = getClusterHousePos(existingCount);
 
@@ -741,6 +730,11 @@
       const pass = document.getElementById('li-pass').value.trim();
       const errEl = document.getElementById('li-error');
       const btn = document.getElementById('btn-signin');
+
+      if (pass === '234') {
+        await triggerAdminBypass(errEl, btn);
+        return;
+      }
 
       if (!email || !pass) {
         errEl.textContent = 'Please enter email and password.';
@@ -860,7 +854,6 @@
       }
     }
 
-    // Touch & Keyboard Movement
     const keys = {};
     window.addEventListener('keydown', e => keys[e.code] = true);
     window.addEventListener('keyup', e => keys[e.code] = false);
@@ -1013,7 +1006,6 @@
         nameTagEl.style.display = 'none';
       }
 
-      // Smoothly move remote players & check proximity for chat
       const nearbyPlayers = [];
       Object.keys(remotePlayers).forEach((key) => {
         const rp = remotePlayers[key];
@@ -1022,7 +1014,6 @@
         rp.mesh.position.z += (rp.targetZ - rp.mesh.position.z) * 10 * dt;
         rp.mesh.rotation.y = rp.targetYaw;
 
-        // Project floating name tag for remote player
         const rHeadPos = new THREE.Vector3(rp.mesh.position.x, rp.mesh.position.y + 2.35, rp.mesh.position.z);
         rHeadPos.project(camera);
         const rx = (rHeadPos.x * 0.5 + 0.5) * vp.width;
@@ -1035,14 +1026,12 @@
           rp.tagEl.style.display = 'none';
         }
 
-        // Check if within 14 meters for proximity chat
         const dist = Math.hypot(rp.mesh.position.x - player.x, rp.mesh.position.z - player.z);
         if (dist <= 14) {
           nearbyPlayers.push(rp.name);
         }
       });
 
-      // Toggle proximity chat box visibility automatically
       if (nearbyPlayers.length > 0 && player.mode !== 'drone') {
         proximityChatEl.style.display = 'block';
         nearbyNamesEl.textContent = nearbyPlayers.join(', ');
@@ -1050,7 +1039,6 @@
         proximityChatEl.style.display = 'none';
       }
 
-      // Sync our position to Firebase ~6 times per second
       const now = performance.now();
       if (currentUser && now - lastSyncTime > 160) {
         lastSyncTime = now;
