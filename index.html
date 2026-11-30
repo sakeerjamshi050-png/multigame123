@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Razi's Island World - Multiplayer Houses</title>
+  <title>Razi's Island Town - Multiplayer World</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-tap-highlight-color: transparent; }
     body, html { width: 100%; height: 100%; overflow: hidden; background: #050b14; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; color: #e2e8f0; }
@@ -25,64 +25,95 @@
     /* Overlay Screens */
     .overlay-screen {
       position: absolute; inset: 0; background: rgba(5, 11, 20, 0.94); z-index: 200;
-      display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 16px;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 12px;
     }
     .menu-card {
-      background: rgba(15, 23, 42, 0.95); border: 1px solid rgba(56, 189, 248, 0.35);
-      border-radius: 16px; padding: 20px; width: 100%; max-width: 340px; box-shadow: 0 20px 40px rgba(0,0,0,0.7);
+      background: rgba(15, 23, 42, 0.96); border: 1px solid rgba(56, 189, 248, 0.35);
+      border-radius: 16px; padding: 16px 20px; width: 100%; max-width: 350px; box-shadow: 0 20px 40px rgba(0,0,0,0.7);
+      max-height: 92%; overflow-y: auto;
     }
-    .menu-card h1 { font-size: 15px; font-weight: 700; color: #38bdf8; text-transform: uppercase; margin-bottom: 4px; letter-spacing: 0.05em; text-align: center; }
-    .menu-card p { font-size: 11px; color: #94a3b8; text-align: center; margin-bottom: 14px; }
+    .menu-card h1 { font-size: 15px; font-weight: 700; color: #38bdf8; text-transform: uppercase; margin-bottom: 3px; letter-spacing: 0.05em; text-align: center; }
+    .menu-card p { font-size: 11px; color: #94a3b8; text-align: center; margin-bottom: 10px; }
     
-    .menu-group { margin-bottom: 12px; }
+    .menu-group { margin-bottom: 10px; }
     .menu-group label { display: block; font-size: 10px; font-weight: 600; color: #cbd5e1; margin-bottom: 4px; letter-spacing: 0.05em; }
     .menu-group input {
       width: 100%; background: rgba(30, 41, 59, 0.85); border: 1px solid rgba(255,255,255,0.15);
-      padding: 10px; border-radius: 8px; color: #fff; font-size: 12px; outline: none; user-select: text;
+      padding: 8px 10px; border-radius: 8px; color: #fff; font-size: 12px; outline: none; user-select: text;
     }
     .menu-group input:focus { border-color: #38bdf8; }
 
-    .error-msg { font-size: 10px; color: #f87171; text-align: center; margin-bottom: 8px; min-height: 14px; }
+    .color-row { display: flex; gap: 8px; justify-content: center; margin-top: 4px; }
+    .color-swatch {
+      width: 26px; height: 26px; border-radius: 50%; border: 2px solid transparent; cursor: pointer;
+    }
+    .color-swatch.active { border-color: #fff; transform: scale(1.15); box-shadow: 0 0 10px rgba(255,255,255,0.6); }
+
+    .error-msg { font-size: 10px; color: #f87171; text-align: center; margin-bottom: 6px; min-height: 13px; }
 
     .mode-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; }
     .mode-btn {
       background: rgba(30, 41, 59, 0.85); color: #cbd5e1; border: 1px solid rgba(255,255,255,0.12);
-      padding: 10px 4px; border-radius: 8px; font-size: 11px; font-weight: 600; cursor: pointer; text-align: center;
+      padding: 9px 4px; border-radius: 8px; font-size: 11px; font-weight: 600; cursor: pointer; text-align: center;
     }
     .mode-btn.active { background: #0284c7; border-color: #38bdf8; color: #fff; box-shadow: 0 4px 12px rgba(2, 132, 199, 0.4); }
 
     .action-btn {
       width: 100%; background: linear-gradient(135deg, #0284c7, #0369a1); color: #fff; border: none;
-      padding: 12px; border-radius: 8px; font-size: 12px; font-weight: 700; cursor: pointer;
+      padding: 11px; border-radius: 8px; font-size: 12px; font-weight: 700; cursor: pointer;
       box-shadow: 0 6px 20px rgba(2, 132, 199, 0.45); margin-top: 4px;
     }
     .action-btn:active { transform: scale(0.97); }
     .action-btn:disabled { opacity: 0.6; cursor: wait; }
 
-    .switch-link { font-size: 11px; color: #38bdf8; text-align: center; margin-top: 12px; cursor: pointer; display: block; text-decoration: underline; }
+    .switch-link { font-size: 11px; color: #38bdf8; text-align: center; margin-top: 10px; cursor: pointer; display: block; text-decoration: underline; }
 
-    /* Compact Toggle Button in Top-Left */
-    #views-toggle-btn {
-      position: absolute; top: 14px; left: 14px; z-index: 20; display: none;
-      background: rgba(10, 18, 30, 0.85); backdrop-filter: blur(8px);
-      border: 1px solid rgba(56, 189, 248, 0.45); color: #38bdf8;
-      padding: 8px 14px; border-radius: 8px; font-size: 11px; font-weight: 700;
-      cursor: pointer; box-shadow: 0 4px 12px rgba(0,0,0,0.4);
+    /* Top Bar HUD */
+    #top-hud {
+      position: absolute; top: 12px; left: 12px; z-index: 20; display: none;
+      align-items: center; gap: 8px;
     }
+    .hud-pill {
+      background: rgba(10, 18, 30, 0.85); backdrop-filter: blur(8px);
+      border: 1px solid rgba(56, 189, 248, 0.4); color: #e2e8f0;
+      padding: 7px 11px; border-radius: 8px; font-size: 11px; font-weight: 700;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.4); display: flex; align-items: center; gap: 5px;
+    }
+    #views-toggle-btn { color: #38bdf8; cursor: pointer; }
+    .online-dot { width: 7px; height: 7px; border-radius: 50%; background: #34d399; display: inline-block; }
 
     #in-game-menu {
-      position: absolute; top: 52px; left: 14px; z-index: 20; display: none;
-      background: rgba(10, 18, 30, 0.92); backdrop-filter: blur(12px);
-      border: 1px solid rgba(255,255,255,0.18); border-radius: 10px; padding: 10px;
-      box-shadow: 0 10px 28px rgba(0,0,0,0.6); width: 140px;
+      position: absolute; top: 48px; left: 12px; z-index: 25; display: none;
+      background: rgba(10, 18, 30, 0.94); backdrop-filter: blur(12px);
+      border: 1px solid rgba(255,255,255,0.18); border-radius: 10px; padding: 8px;
+      box-shadow: 0 10px 28px rgba(0,0,0,0.6); width: 135px;
     }
     .ingame-mode-btn {
       width: 100%; background: rgba(30, 41, 59, 0.8); color: #cbd5e1; border: 1px solid rgba(255,255,255,0.1);
-      padding: 8px 10px; border-radius: 6px; font-size: 11px; font-weight: 600; cursor: pointer; text-align: left;
-      margin-bottom: 5px;
+      padding: 7px 10px; border-radius: 6px; font-size: 11px; font-weight: 600; cursor: pointer; text-align: left;
+      margin-bottom: 4px;
     }
     .ingame-mode-btn:last-child { margin-bottom: 0; }
     .ingame-mode-btn.active { background: #0284c7; border-color: #38bdf8; color: #fff; }
+
+    /* Expandable Round Mini-Map */
+    #minimap-wrapper {
+      position: absolute; top: 12px; right: 12px; z-index: 30; display: none;
+      width: 74px; height: 74px; border-radius: 50%;
+      background: rgba(8, 15, 28, 0.9); border: 2px solid #38bdf8;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.65); overflow: hidden;
+      cursor: pointer; transition: all 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    #minimap-wrapper.expanded {
+      width: 210px; height: 210px; border-radius: 18px; border-width: 2px;
+      background: rgba(8, 15, 28, 0.96);
+    }
+    #minimap-canvas { width: 100%; height: 100%; display: block; }
+    #minimap-label {
+      position: absolute; bottom: 4px; left: 0; right: 0; text-align: center;
+      font-size: 8px; font-weight: 700; color: #38bdf8; letter-spacing: 0.06em;
+      pointer-events: none; text-shadow: 0 1px 3px #000;
+    }
 
     /* Name Tags */
     .player-tag {
@@ -99,8 +130,8 @@
 
     /* Proximity Chat Box */
     #proximity-chat {
-      position: absolute; bottom: 20px; left: 50%; transform: translateX(-50%);
-      width: 280px; max-width: 55vw; z-index: 30; display: none;
+      position: absolute; bottom: 16px; left: 50%; transform: translateX(-50%);
+      width: 265px; max-width: 50vw; z-index: 30; display: none;
       background: rgba(10, 18, 30, 0.88); backdrop-filter: blur(10px);
       border: 1px solid rgba(56, 189, 248, 0.5); border-radius: 12px;
       padding: 8px; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.65);
@@ -110,7 +141,7 @@
       margin-bottom: 4px; display: flex; justify-content: space-between;
     }
     #chat-messages {
-      height: 76px; overflow-y: auto; font-size: 11px;
+      height: 68px; overflow-y: auto; font-size: 11px;
       background: rgba(5, 11, 20, 0.6); border-radius: 6px;
       padding: 6px; margin-bottom: 6px; display: flex; flex-direction: column; gap: 3px;
     }
@@ -127,21 +158,35 @@
       padding: 0 10px; font-size: 11px; font-weight: 700; cursor: pointer;
     }
 
+    /* Action & Emote Buttons on Right */
+    #action-controls {
+      position: absolute; bottom: 22px; right: 20px; z-index: 15; display: none;
+      flex-direction: column; align-items: flex-end; gap: 8px;
+    }
+    .emote-row { display: flex; gap: 6px; }
+    .emote-btn {
+      background: rgba(15, 23, 42, 0.82); border: 1px solid rgba(255,255,255,0.25);
+      color: #fff; padding: 7px 10px; border-radius: 10px; font-size: 11px; font-weight: 700;
+      cursor: pointer; backdrop-filter: blur(6px);
+    }
+    .emote-btn.active { background: #0284c7; border-color: #38bdf8; }
+    #jump-btn {
+      width: 58px; height: 58px; border-radius: 50%;
+      background: rgba(2, 132, 199, 0.78); border: 2px solid #38bdf8;
+      color: #fff; font-size: 11px; font-weight: 800; cursor: pointer;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.45);
+    }
+    #jump-btn:active { transform: scale(0.92); background: #0284c7; }
+
     /* Virtual Joystick */
     #joystick-ui {
-      position: absolute; bottom: 24px; left: 24px; width: 110px; height: 110px;
+      position: absolute; bottom: 22px; left: 22px; width: 106px; height: 106px;
       background: rgba(255, 255, 255, 0.08); border: 2px solid rgba(255, 255, 255, 0.25);
       border-radius: 50%; z-index: 10; touch-action: none; display: none; align-items: center; justify-content: center;
     }
     #joystick-thumb {
-      width: 42px; height: 42px; background: rgba(56, 189, 248, 0.85); border-radius: 50%;
+      width: 40px; height: 40px; background: rgba(56, 189, 248, 0.85); border-radius: 50%;
       position: absolute; pointer-events: none; box-shadow: 0 4px 12px rgba(0,0,0,0.4);
-    }
-
-    #look-hint {
-      position: absolute; bottom: 16px; right: 16px; z-index: 10; display: none;
-      background: rgba(10, 18, 30, 0.65); padding: 6px 10px; border-radius: 6px;
-      font-size: 10px; color: #cbd5e1; pointer-events: none;
     }
 
     #loading {
@@ -151,7 +196,6 @@
     }
   </style>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-  <!-- Firebase Compat SDK for Realtime Database -->
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 </head>
@@ -161,7 +205,7 @@
     <div id="signup-screen" class="overlay-screen">
       <div class="menu-card">
         <h1>New Player Registration</h1>
-        <p>Create your unique account</p>
+        <p>Join the island neighborhood</p>
         <div class="error-msg" id="su-error"></div>
         <div class="menu-group">
           <label>PLAYER NAME</label>
@@ -172,8 +216,18 @@
           <input type="email" id="su-email" placeholder="name@example.com" />
         </div>
         <div class="menu-group">
-          <label>PASSWORD (Enter 234 for Admin Bypass)</label>
+          <label>PASSWORD</label>
           <input type="password" id="su-pass" placeholder="Create password" />
+        </div>
+        <div class="menu-group">
+          <label>CHOOSE HOUSE COLOR</label>
+          <div class="color-row" id="house-color-picker">
+            <div class="color-swatch active" data-color="#f8fafc" style="background:#f8fafc;"></div>
+            <div class="color-swatch" data-color="#fde047" style="background:#fde047;"></div>
+            <div class="color-swatch" data-color="#67e8f9" style="background:#67e8f9;"></div>
+            <div class="color-swatch" data-color="#fda4af" style="background:#fda4af;"></div>
+            <div class="color-swatch" data-color="#86efac" style="background:#86efac;"></div>
+          </div>
         </div>
         <button class="action-btn" id="btn-register">REGISTER & ENTER</button>
         <span class="switch-link" id="link-to-login">Already have an account? Sign In</span>
@@ -191,7 +245,7 @@
           <input type="email" id="li-email" placeholder="name@example.com" />
         </div>
         <div class="menu-group">
-          <label>PASSWORD (Enter 234 for Admin Bypass)</label>
+          <label>PASSWORD</label>
           <input type="password" id="li-pass" placeholder="Enter password" />
         </div>
         <button class="action-btn" id="btn-signin">SIGN IN</button>
@@ -202,7 +256,7 @@
     <!-- 3. CONFIG MENU SCREEN -->
     <div id="config-screen" class="overlay-screen" style="display: none;">
       <div class="menu-card">
-        <h1>Island World Config</h1>
+        <h1>Island Town Config</h1>
         <p>Welcome, <span id="welcome-name" style="color:#38bdf8; font-weight:700;"></span></p>
 
         <div class="menu-group">
@@ -214,14 +268,33 @@
           </div>
         </div>
 
-        <button class="action-btn" id="btn-enter-world">ENTER WORLD</button>
+        <button class="action-btn" id="btn-enter-world">ENTER ISLAND TOWN</button>
       </div>
     </div>
 
-    <div id="loading">CONNECTING TO ISLAND SERVER...</div>
+    <div id="loading">BUILDING ISLAND TOWN & ROADS...</div>
     <div id="canvas-container"></div>
     <div id="remote-tags-container"></div>
     <div id="name-tag" class="player-tag">Player</div>
+
+    <!-- TOP HUD BAR -->
+    <div id="top-hud">
+      <button class="hud-pill" id="views-toggle-btn">Views ▾</button>
+      <div class="hud-pill"><span class="online-dot"></span> <span id="online-count">1</span> Online</div>
+      <div class="hud-pill" style="color:#facc15;">🪙 <span id="coin-count">0</span></div>
+    </div>
+
+    <div id="in-game-menu">
+      <button class="ingame-mode-btn" data-mode="fp">1st Person</button>
+      <button class="ingame-mode-btn active" data-mode="tp">3rd Person</button>
+      <button class="ingame-mode-btn" data-mode="drone">Drone View</button>
+    </div>
+
+    <!-- EXPANDABLE ROUND MINI-MAP -->
+    <div id="minimap-wrapper" title="Tap to expand/shrink map">
+      <canvas id="minimap-canvas" width="210" height="210"></canvas>
+      <div id="minimap-label">MAP</div>
+    </div>
 
     <!-- PROXIMITY CHAT BOX -->
     <div id="proximity-chat">
@@ -236,18 +309,18 @@
       </div>
     </div>
 
-    <!-- COMPACT TOGGLE BUTTON & COLLAPSIBLE MENU -->
-    <button id="views-toggle-btn">Views ▾</button>
-    <div id="in-game-menu">
-      <button class="ingame-mode-btn" data-mode="fp">1st Person</button>
-      <button class="ingame-mode-btn active" data-mode="tp">3rd Person</button>
-      <button class="ingame-mode-btn" data-mode="drone">Drone View</button>
+    <!-- RIGHT SIDE JUMP & EMOTES -->
+    <div id="action-controls">
+      <div class="emote-row">
+        <button class="emote-btn" id="btn-wave">👋 Wave</button>
+        <button class="emote-btn" id="btn-dance">🕺 Dance</button>
+      </div>
+      <button id="jump-btn">JUMP</button>
     </div>
 
     <div id="joystick-ui">
       <div id="joystick-thumb"></div>
     </div>
-    <div id="look-hint">Drag right side to turn camera</div>
   </div>
 
   <script>
@@ -299,8 +372,9 @@
     container.appendChild(renderer.domElement);
 
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color(0x7cc4f8);
-    scene.fog = new THREE.FogExp2(0x8ecae6, 0.0009);
+    const skyColor = new THREE.Color(0x7cc4f8);
+    scene.background = skyColor;
+    scene.fog = new THREE.FogExp2(0x8ecae6, 0.00085);
 
     const camera = new THREE.PerspectiveCamera(58, 16 / 9, 0.3, 4000);
     
@@ -308,7 +382,14 @@
     sunLight.position.set(350, 550, 250);
     sunLight.castShadow = true;
     scene.add(sunLight);
-    scene.add(new THREE.HemisphereLight(0x90e0ef, 0x2d4a22, 0.75));
+    const hemiLight = new THREE.HemisphereLight(0x90e0ef, 0x2d4a22, 0.75);
+    scene.add(hemiLight);
+
+    // Town Landmark Coordinates
+    const VILLAGE_CENTER = { x: 0, z: 60 };
+    const SCHOOL_POS = { x: -68, z: 60 };
+    const HOSPITAL_POS = { x: 68, z: 60 };
+    const PITCH_POS = { x: 0, z: -22 };
 
     function getViewportSize() {
       const isPortrait = window.innerHeight > window.innerWidth;
@@ -337,6 +418,7 @@
       };
     }
 
+    // Flatten terrain smoothly around town landmarks & roads so buildings/roads sit cleanly
     function getElevation(x, z) {
       const nx = x / (WORLD_SIZE * 0.42);
       const nz = z / (WORLD_SIZE * 0.42);
@@ -347,38 +429,258 @@
       let mask = Math.max(0, 1.0 - Math.pow(dist, 1.85));
       mask = Math.pow(mask, 1.2);
       
-      const hills = noise.fbm(nx * 3.5, nz * 3.5) * 85;
-      return hills * mask - 4.0;
+      const rawY = noise.fbm(nx * 3.5, nz * 3.5) * 85 * mask - 4.0;
+
+      // Town flat plateau blending
+      const townDist = Math.hypot((x - 0) / 95, (z - 35) / 75);
+      if (townDist < 1.3) {
+        const flatTarget = 7.5;
+        const blend = Math.max(0, Math.min(1, (townDist - 0.75) / 0.55));
+        return flatTarget * (1 - blend) + rawY * blend;
+      }
+      return rawY;
     }
 
     let terrainMesh, treesMesh, avatar, oceanMesh;
+    let campfireLight, footballMesh;
     let worldBuilt = false;
     let currentUser = null;
-    const player = { x: 0, z: 60, y: 0, yaw: Math.PI, pitch: -0.15, mode: 'tp' };
+    const player = {
+      x: 0, z: 60, y: 0, vy: 0, onGround: true,
+      yaw: Math.PI, pitch: -0.15, mode: 'tp',
+      emote: 'none', emoteTimer: 0, coins: 0
+    };
 
-    // Track built houses & remote players
     const builtHouses = {};
+    const houseDoors = [];
     const remotePlayers = {};
+    const coinsList = [];
     const remoteTagsContainer = document.getElementById('remote-tags-container');
 
     function getClusterHousePos(index) {
-      const centerX = 0;
-      const centerZ = 60;
-      if (index === 0) return { x: centerX, z: centerZ };
-      if (index <= 8) {
-        const angle = ((index - 1) / 8) * Math.PI * 2;
+      const cx = VILLAGE_CENTER.x;
+      const cz = VILLAGE_CENTER.z;
+      // Ring around the central campfire (radius 22) so the center stays open
+      if (index < 8) {
+        const angle = (index / 8) * Math.PI * 2;
         return {
-          x: Math.round((centerX + Math.cos(angle) * 18) * 10) / 10,
-          z: Math.round((centerZ + Math.sin(angle) * 18) * 10) / 10
+          x: Math.round((cx + Math.cos(angle) * 22) * 10) / 10,
+          z: Math.round((cz + Math.sin(angle) * 22) * 10) / 10
         };
       } else {
-        const ringIdx = index - 9;
+        const ringIdx = index - 8;
         const angle = (ringIdx / 12) * Math.PI * 2;
         return {
-          x: Math.round((centerX + Math.cos(angle) * 34) * 10) / 10,
-          z: Math.round((centerZ + Math.sin(angle) * 34) * 10) / 10
+          x: Math.round((cx + Math.cos(angle) * 36) * 10) / 10,
+          z: Math.round((cz + Math.sin(angle) * 36) * 10) / 10
         };
       }
+    }
+
+    function createBannerSign(text, bgColor, borderColor, textColor, width = 6, height = 1.4) {
+      const canvas = document.createElement('canvas');
+      canvas.width = 512; canvas.height = 128;
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = bgColor;
+      ctx.fillRect(0, 0, 512, 128);
+      ctx.strokeStyle = borderColor;
+      ctx.lineWidth = 8;
+      ctx.strokeRect(4, 4, 504, 120);
+      ctx.fillStyle = textColor;
+      ctx.font = 'bold 42px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(text, 256, 64);
+      const tex = new THREE.CanvasTexture(canvas);
+      return new THREE.Mesh(
+        new THREE.PlaneGeometry(width, height),
+        new THREE.MeshBasicMaterial({ map: tex, side: THREE.DoubleSide })
+      );
+    }
+
+    function buildTownRoads() {
+      const roadMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.9 });
+      const lineMat = new THREE.MeshBasicMaterial({ color: 0xfacc15 });
+
+      function addRoadSegment(x1, z1, x2, z2, width = 6) {
+        const dx = x2 - x1;
+        const dz = z2 - z1;
+        const len = Math.hypot(dx, dz);
+        const angle = Math.atan2(dx, dz);
+        const midX = (x1 + x2) / 2;
+        const midZ = (z1 + z2) / 2;
+        const y = getElevation(midX, midZ) + 0.08;
+
+        const road = new THREE.Mesh(new THREE.BoxGeometry(width, 0.14, len), roadMat);
+        road.position.set(midX, y, midZ);
+        road.rotation.y = angle;
+        road.receiveShadow = true;
+        scene.add(road);
+
+        // Dashed center stripes
+        const dashCount = Math.floor(len / 5);
+        for (let i = 1; i < dashCount; i++) {
+          const t = i / dashCount;
+          const sx = x1 + dx * t;
+          const sz = z1 + dz * t;
+          const sy = getElevation(sx, sz) + 0.16;
+          const dash = new THREE.Mesh(new THREE.BoxGeometry(0.35, 0.04, 2.2), lineMat);
+          dash.position.set(sx, sy, sz);
+          dash.rotation.y = angle;
+          scene.add(dash);
+        }
+      }
+
+      // Main East-West Avenue connecting School <-> Village Center <-> Hospital
+      addRoadSegment(SCHOOL_POS.x + 10, 60, HOSPITAL_POS.x - 10, 60, 6.5);
+      // North-South Avenue connecting Football Pitch <-> Village Center <-> Beach
+      addRoadSegment(0, PITCH_POS.z + 14, 0, 102, 6.5);
+
+      // Village roundabout ring road
+      const ringGeo = new THREE.RingGeometry(11, 15.5, 32);
+      ringGeo.rotateX(-Math.PI / 2);
+      const ringMesh = new THREE.Mesh(ringGeo, roadMat);
+      ringMesh.position.set(VILLAGE_CENTER.x, getElevation(0, 60) + 0.09, VILLAGE_CENTER.z);
+      scene.add(ringMesh);
+    }
+
+    function buildTownLandmarks() {
+      // 1. TOWN SCHOOL (West side)
+      const sy = getElevation(SCHOOL_POS.x, SCHOOL_POS.z);
+      const schoolGroup = new THREE.Group();
+      const schoolBody = new THREE.Mesh(
+        new THREE.BoxGeometry(16, 7, 11),
+        new THREE.MeshStandardMaterial({ color: 0xfef08a, roughness: 0.7 })
+      );
+      schoolBody.position.set(SCHOOL_POS.x, sy + 3.5, SCHOOL_POS.z);
+      schoolBody.castShadow = true;
+      schoolGroup.add(schoolBody);
+
+      const schoolRoof = new THREE.Mesh(
+        new THREE.BoxGeometry(17, 1.2, 12),
+        new THREE.MeshStandardMaterial({ color: 0xb91c1c, roughness: 0.6 })
+      );
+      schoolRoof.position.set(SCHOOL_POS.x, sy + 7.5, SCHOOL_POS.z);
+      schoolGroup.add(schoolRoof);
+
+      const schoolDoor = new THREE.Mesh(
+        new THREE.BoxGeometry(2.6, 3.6, 0.3),
+        new THREE.MeshStandardMaterial({ color: 0x78350f })
+      );
+      schoolDoor.position.set(SCHOOL_POS.x + 8.05, sy + 1.8, SCHOOL_POS.z);
+      schoolDoor.rotation.y = Math.PI / 2;
+      schoolGroup.add(schoolDoor);
+
+      const schoolSign = createBannerSign('TOWN SCHOOL', '#1e293b', '#facc15', '#facc15', 8, 1.8);
+      schoolSign.position.set(SCHOOL_POS.x + 8.15, sy + 5.6, SCHOOL_POS.z);
+      schoolSign.rotation.y = Math.PI / 2;
+      schoolGroup.add(schoolSign);
+      scene.add(schoolGroup);
+
+      // 2. CITY HOSPITAL (East side)
+      const hy = getElevation(HOSPITAL_POS.x, HOSPITAL_POS.z);
+      const hospGroup = new THREE.Group();
+      const hospBody = new THREE.Mesh(
+        new THREE.BoxGeometry(16, 8.5, 12),
+        new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.5 })
+      );
+      hospBody.position.set(HOSPITAL_POS.x, hy + 4.25, HOSPITAL_POS.z);
+      hospBody.castShadow = true;
+      hospGroup.add(hospBody);
+
+      // Red Medical Cross on roof & front
+      const crossMat = new THREE.MeshBasicMaterial({ color: 0xef4444 });
+      const crossV = new THREE.Mesh(new THREE.BoxGeometry(0.4, 3.2, 1.0), crossMat);
+      const crossH = new THREE.Mesh(new THREE.BoxGeometry(0.4, 1.0, 3.2), crossMat);
+      crossV.position.set(HOSPITAL_POS.x - 8.1, hy + 6.2, HOSPITAL_POS.z);
+      crossH.position.set(HOSPITAL_POS.x - 8.1, hy + 6.2, HOSPITAL_POS.z);
+      hospGroup.add(crossV, crossH);
+
+      const hospSign = createBannerSign('CITY HOSPITAL', '#0f172a', '#ef4444', '#ffffff', 8.2, 1.8);
+      hospSign.position.set(HOSPITAL_POS.x - 8.15, hy + 3.8, HOSPITAL_POS.z);
+      hospSign.rotation.y = -Math.PI / 2;
+      hospGroup.add(hospSign);
+      scene.add(hospGroup);
+
+      // 3. CENTRAL CAMPFIRE (Village Square)
+      const cy = getElevation(VILLAGE_CENTER.x, VILLAGE_CENTER.z);
+      const logMat = new THREE.MeshStandardMaterial({ color: 0x451a03 });
+      for (let i = 0; i < 4; i++) {
+        const log = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.22, 2.4, 6), logMat);
+        log.position.set(VILLAGE_CENTER.x, cy + 0.25, VILLAGE_CENTER.z);
+        log.rotation.z = Math.PI / 2;
+        log.rotation.y = (i / 4) * Math.PI;
+        scene.add(log);
+      }
+      const flame = new THREE.Mesh(
+        new THREE.ConeGeometry(0.75, 1.8, 7),
+        new THREE.MeshBasicMaterial({ color: 0xf97316 })
+      );
+      flame.position.set(VILLAGE_CENTER.x, cy + 1.0, VILLAGE_CENTER.z);
+      scene.add(flame);
+
+      campfireLight = new THREE.PointLight(0xf97316, 2.5, 35);
+      campfireLight.position.set(VILLAGE_CENTER.x, cy + 2.2, VILLAGE_CENTER.z);
+      scene.add(campfireLight);
+
+      // 4. MULTIPLAYER FOOTBALL PITCH (North of village)
+      const py = getElevation(PITCH_POS.x, PITCH_POS.z) + 0.06;
+      const pitchMesh = new THREE.Mesh(
+        new THREE.PlaneGeometry(24, 34),
+        new THREE.MeshStandardMaterial({ color: 0x16a34a, roughness: 0.9 })
+      );
+      pitchMesh.rotation.x = -Math.PI / 2;
+      pitchMesh.position.set(PITCH_POS.x, py, PITCH_POS.z);
+      scene.add(pitchMesh);
+
+      // White pitch border & center line
+      const lineMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
+      const midLine = new THREE.Mesh(new THREE.PlaneGeometry(24, 0.3), lineMat);
+      midLine.rotation.x = -Math.PI / 2;
+      midLine.position.set(PITCH_POS.x, py + 0.02, PITCH_POS.z);
+      scene.add(midLine);
+
+      // Goals
+      const postMat = new THREE.MeshStandardMaterial({ color: 0xffffff });
+      [-17, 17].forEach(gz => {
+        const crossbar = new THREE.Mesh(new THREE.BoxGeometry(6, 0.25, 0.25), postMat);
+        crossbar.position.set(PITCH_POS.x, py + 2.4, PITCH_POS.z + gz);
+        const leftPost = new THREE.Mesh(new THREE.BoxGeometry(0.25, 2.4, 0.25), postMat);
+        leftPost.position.set(PITCH_POS.x - 3, py + 1.2, PITCH_POS.z + gz);
+        const rightPost = new THREE.Mesh(new THREE.BoxGeometry(0.25, 2.4, 0.25), postMat);
+        rightPost.position.set(PITCH_POS.x + 3, py + 1.2, PITCH_POS.z + gz);
+        scene.add(crossbar, leftPost, rightPost);
+      });
+
+      // Live Synced Football
+      footballMesh = new THREE.Mesh(
+        new THREE.SphereGeometry(0.55, 16, 16),
+        new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.4 })
+      );
+      footballMesh.position.set(PITCH_POS.x, py + 0.55, PITCH_POS.z);
+      footballMesh.castShadow = true;
+      scene.add(footballMesh);
+    }
+
+    function spawnCollectibleCoins() {
+      const coinGeo = new THREE.CylinderGeometry(0.65, 0.65, 0.18, 16);
+      coinGeo.rotateX(Math.PI / 2);
+      const coinMat = new THREE.MeshStandardMaterial({ color: 0xfacc15, metalness: 0.7, roughness: 0.2 });
+
+      const spots = [
+        { x: -35, z: 60 }, { x: 35, z: 60 }, { x: 0, z: 85 }, { x: -55, z: 50 },
+        { x: 55, z: 50 }, { x: 14, z: -15 }, { x: -14, z: -30 }, { x: 42, z: 15 },
+        { x: -42, z: 15 }, { x: 85, z: 25 }, { x: -85, z: 25 }, { x: 0, z: 120 },
+        { x: 30, z: -55 }, { x: -30, z: -55 }, { x: 0, z: -70 }
+      ];
+
+      spots.forEach((pt, idx) => {
+        const mesh = new THREE.Mesh(coinGeo, coinMat);
+        const cy = getElevation(pt.x, pt.z) + 1.2;
+        mesh.position.set(pt.x, cy, pt.z);
+        scene.add(mesh);
+        coinsList.push({ id: idx, x: pt.x, z: pt.z, mesh, collected: false });
+      });
     }
 
     function buildWorld() {
@@ -431,7 +733,8 @@
       for (let i = 0; i < 4500 && tCount < 900; i++) {
         const rx = (noise.hash(i, 1.1) * 2 - 1) * (WORLD_SIZE * 0.38);
         const rz = (noise.hash(i, 2.2) * 2 - 1) * (WORLD_SIZE * 0.38);
-        if (Math.hypot(rx - 0, rz - 60) < 42) continue;
+        // Keep town, school, hospital, roads, and football pitch clear of trees
+        if (Math.abs(rx) < 92 && Math.abs(rz - 35) < 75) continue;
         const ry = getElevation(rx, rz);
         if (ry > 3.2 && ry < 32) {
           dummy.position.set(rx, ry - 0.2, rz);
@@ -445,56 +748,76 @@
       treesMesh.count = tCount;
       scene.add(treesMesh);
 
+      buildTownRoads();
+      buildTownLandmarks();
+      spawnCollectibleCoins();
+
       if (currentUser && currentUser.housePos) {
         player.x = currentUser.housePos.x;
-        player.z = currentUser.housePos.z + 5.5;
+        player.z = currentUser.housePos.z + 6.5;
       } else {
-        player.x = 0; player.z = 65.5;
+        player.x = 0; player.z = 72;
       }
 
       worldBuilt = true;
       startMultiplayerSync();
     }
 
-    function buildPlayerHouse(userKey, name, hx, hz, isOwner) {
+    // Enterable house with swinging door & custom wall color!
+    function buildPlayerHouse(userKey, name, hx, hz, isOwner, wallHex = '#f8fafc') {
       if (builtHouses[userKey]) return;
       builtHouses[userKey] = true;
 
       const houseGroup = new THREE.Group();
       const hy = getElevation(hx, hz);
+      const wallMat = new THREE.MeshStandardMaterial({ color: wallHex, roughness: 0.7 });
 
-      const wallMat = new THREE.MeshStandardMaterial({ color: isOwner ? 0xf8fafc : 0xcbd5e1, roughness: 0.7 });
-      const walls = new THREE.Mesh(new THREE.BoxGeometry(6, 4, 5), wallMat);
-      walls.position.set(hx, hy + 2, hz);
-      walls.castShadow = true;
-      houseGroup.add(walls);
+      // Floor
+      const floor = new THREE.Mesh(new THREE.BoxGeometry(6.2, 0.2, 5.2), new THREE.MeshStandardMaterial({ color: 0x334155 }));
+      floor.position.set(hx, hy + 0.1, hz);
+      houseGroup.add(floor);
 
+      // Back wall, Left wall, Right wall (hollow inside so players can walk in!)
+      const backWall = new THREE.Mesh(new THREE.BoxGeometry(6, 4, 0.3), wallMat);
+      backWall.position.set(hx, hy + 2, hz - 2.35);
+      const leftWall = new THREE.Mesh(new THREE.BoxGeometry(0.3, 4, 5), wallMat);
+      leftWall.position.set(hx - 2.85, hy + 2, hz);
+      const rightWall = new THREE.Mesh(new THREE.BoxGeometry(0.3, 4, 5), wallMat);
+      rightWall.position.set(hx + 2.85, hy + 2, hz);
+
+      // Front wall split around doorway
+      const frontLeft = new THREE.Mesh(new THREE.BoxGeometry(2.1, 4, 0.3), wallMat);
+      frontLeft.position.set(hx - 1.95, hy + 2, hz + 2.35);
+      const frontRight = new THREE.Mesh(new THREE.BoxGeometry(2.1, 4, 0.3), wallMat);
+      frontRight.position.set(hx + 1.95, hy + 2, hz + 2.35);
+      const frontHeader = new THREE.Mesh(new THREE.BoxGeometry(1.8, 1.2, 0.3), wallMat);
+      frontHeader.position.set(hx, hy + 3.4, hz + 2.35);
+
+      houseGroup.add(backWall, leftWall, rightWall, frontLeft, frontRight, frontHeader);
+
+      // Swinging Door pivoted on hinge
+      const doorPivot = new THREE.Group();
+      doorPivot.position.set(hx - 0.85, hy, hz + 2.35);
+      const doorMesh = new THREE.Mesh(
+        new THREE.BoxGeometry(1.7, 2.75, 0.14),
+        new THREE.MeshStandardMaterial({ color: 0x78350f })
+      );
+      doorMesh.position.set(0.85, 1.4, 0);
+      doorPivot.add(doorMesh);
+      houseGroup.add(doorPivot);
+      houseDoors.push({ pivot: doorPivot, x: hx, z: hz + 2.5, openAngle: 0 });
+
+      // Roof
       const roofMat = new THREE.MeshStandardMaterial({ color: isOwner ? 0x991b1b : 0x1e3a8a, roughness: 0.6 });
-      const roof = new THREE.Mesh(new THREE.ConeGeometry(5, 2.5, 4), roofMat);
+      const roof = new THREE.Mesh(new THREE.ConeGeometry(5.1, 2.5, 4), roofMat);
       roof.position.set(hx, hy + 5.25, hz);
       roof.rotation.y = Math.PI / 4;
       roof.castShadow = true;
       houseGroup.add(roof);
 
-      const canvas = document.createElement('canvas');
-      canvas.width = 256; canvas.height = 64;
-      const ctx = canvas.getContext('2d');
-      ctx.fillStyle = '#0f172a';
-      ctx.fillRect(0, 0, 256, 64);
-      ctx.strokeStyle = isOwner ? '#38bdf8' : '#94a3b8';
-      ctx.lineWidth = 4;
-      ctx.strokeRect(2, 2, 252, 60);
-      ctx.fillStyle = isOwner ? '#38bdf8' : '#e2e8f0';
-      ctx.font = 'bold 22px sans-serif';
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      ctx.fillText(`${name}'s House`, 128, 32);
-
-      const texture = new THREE.CanvasTexture(canvas);
-      const signMat = new THREE.MeshBasicMaterial({ map: texture });
-      const signGeo = new THREE.PlaneGeometry(3.2, 0.8);
-      const sign = new THREE.Mesh(signGeo, signMat);
-      sign.position.set(hx, hy + 2.5, hz + 2.52);
+      // Name Sign
+      const sign = createBannerSign(`${name}'s House`, '#0f172a', isOwner ? '#38bdf8' : '#94a3b8', isOwner ? '#38bdf8' : '#e2e8f0', 3.4, 0.85);
+      sign.position.set(hx, hy + 4.35, hz + 2.55);
       houseGroup.add(sign);
 
       scene.add(houseGroup);
@@ -503,31 +826,43 @@
     function createAvatar(shirtColor = 0x0284c7) {
       const group = new THREE.Group();
       const legMat = new THREE.MeshStandardMaterial({ color: 0x1e293b });
-      const leftLeg = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.75, 0.24), legMat);
+
+      const leftLeg = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.75, 0.22), legMat);
       leftLeg.position.set(-0.16, 0.375, 0);
-      const rightLeg = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.75, 0.24), legMat);
+      const rightLeg = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.75, 0.22), legMat);
       rightLeg.position.set(0.16, 0.375, 0);
 
-      const torso = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.75, 0.32), new THREE.MeshStandardMaterial({ color: shirtColor }));
+      const torso = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.75, 0.3), new THREE.MeshStandardMaterial({ color: shirtColor }));
       torso.position.y = 1.12;
 
-      const head = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.42, 0.42), new THREE.MeshStandardMaterial({ color: 0xe0ac69 }));
+      const armMat = new THREE.MeshStandardMaterial({ color: 0xe0ac69 });
+      const leftArm = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.65, 0.18), armMat);
+      leftArm.position.set(-0.42, 1.12, 0);
+      const rightArm = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.65, 0.18), armMat);
+      rightArm.position.set(0.42, 1.12, 0);
+
+      const head = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.42, 0.42), armMat);
       head.position.y = 1.72;
 
       const hair = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.16, 0.45), new THREE.MeshStandardMaterial({ color: 0x111111 }));
       hair.position.y = 1.92;
 
-      group.add(leftLeg, rightLeg, torso, head, hair);
+      group.add(leftLeg, rightLeg, torso, leftArm, rightArm, head, hair);
+      group.userData = { leftLeg, rightLeg, leftArm, rightArm, walkPhase: 0 };
       scene.add(group);
       return group;
     }
     avatar = createAvatar(0x0284c7);
 
+    // --- MULTIPLAYER, BALL & CHAT SYNC ---
     let lastSyncTime = 0;
     const chatMessagesEl = document.getElementById('chat-messages');
     const proximityChatEl = document.getElementById('proximity-chat');
     const nearbyNamesEl = document.getElementById('nearby-names');
     const chatInputEl = document.getElementById('chat-input');
+    const onlineCountEl = document.getElementById('online-count');
+
+    let ballTarget = { x: PITCH_POS.x, z: PITCH_POS.z, vx: 0, vz: 0 };
 
     function startMultiplayerSync() {
       db.ref('users').on('value', (snap) => {
@@ -535,7 +870,7 @@
         Object.keys(usersData).forEach((key) => {
           const u = usersData[key];
           if (u && u.housePos) {
-            buildPlayerHouse(key, u.name, u.housePos.x, u.housePos.z, key === currentUser.key);
+            buildPlayerHouse(key, u.name, u.housePos.x, u.housePos.z, key === currentUser.key, u.houseColor || '#f8fafc');
           }
         });
       });
@@ -548,11 +883,15 @@
         y: player.y,
         z: player.z,
         yaw: player.yaw,
+        emote: 'none',
         updatedAt: firebase.database.ServerValue.TIMESTAMP
       });
 
       db.ref('activePlayers').on('value', (snap) => {
         const allActive = snap.val() || {};
+        const keysList = Object.keys(allActive);
+        onlineCountEl.textContent = Math.max(1, keysList.length);
+
         Object.keys(remotePlayers).forEach((key) => {
           if (!allActive[key] || key === currentUser.key) {
             scene.remove(remotePlayers[key].mesh);
@@ -561,7 +900,7 @@
           }
         });
 
-        Object.keys(allActive).forEach((key) => {
+        keysList.forEach((key) => {
           if (key === currentUser.key) return;
           const pData = allActive[key];
           if (!remotePlayers[key]) {
@@ -577,7 +916,8 @@
               targetX: pData.x,
               targetY: pData.y,
               targetZ: pData.z,
-              targetYaw: pData.yaw || 0
+              targetYaw: pData.yaw || 0,
+              emote: pData.emote || 'none'
             };
           } else {
             remotePlayers[key].name = pData.name;
@@ -586,10 +926,21 @@
             remotePlayers[key].targetY = pData.y;
             remotePlayers[key].targetZ = pData.z;
             remotePlayers[key].targetYaw = pData.yaw || 0;
+            remotePlayers[key].emote = pData.emote || 'none';
           }
         });
       });
 
+      // Live Football Sync
+      db.ref('football').on('value', (snap) => {
+        const val = snap.val();
+        if (val) {
+          ballTarget.x = val.x;
+          ballTarget.z = val.z;
+        }
+      });
+
+      // Proximity Chat Sync
       db.ref('chat').limitToLast(25).on('child_added', (snap) => {
         const msg = snap.val();
         if (!msg) return;
@@ -629,6 +980,16 @@
       if (e.key === 'Enter') sendChatMessage();
     });
 
+    // --- HOUSE COLOR PICKER & AUTH ---
+    let selectedHouseColor = '#f8fafc';
+    document.querySelectorAll('.color-swatch').forEach(sw => {
+      sw.addEventListener('click', () => {
+        document.querySelectorAll('.color-swatch').forEach(s => s.classList.remove('active'));
+        sw.classList.add('active');
+        selectedHouseColor = sw.getAttribute('data-color');
+      });
+    });
+
     const signupScreen = document.getElementById('signup-screen');
     const loginScreen = document.getElementById('login-screen');
     const configScreen = document.getElementById('config-screen');
@@ -642,26 +1003,28 @@
       signupScreen.style.display = 'flex';
     };
 
-    // Helper for secret 234 login bypass
     async function triggerAdminBypass(errEl, btn) {
       errEl.textContent = '';
       btn.disabled = true;
-      btn.textContent = 'ENTERING AS ADMIN...';
+      btn.textContent = 'ENTERING...';
       try {
         const creatorKey = 'creator_razi_234';
         const creatorSnap = await db.ref('users/' + creatorKey).once('value');
-        let housePos = { x: 0, z: 60 };
+        let housePos = { x: 0, z: 38 };
+        let houseColor = selectedHouseColor;
         if (creatorSnap.exists() && creatorSnap.val().housePos) {
           housePos = creatorSnap.val().housePos;
+          houseColor = creatorSnap.val().houseColor || selectedHouseColor;
         } else {
           await db.ref('users/' + creatorKey).set({
             name: 'Razi',
             email: 'razi@island.local',
             pass: '234',
-            housePos: housePos
+            housePos: housePos,
+            houseColor: houseColor
           });
         }
-        currentUser = { key: creatorKey, name: 'Razi', email: 'razi@island.local', housePos };
+        currentUser = { key: creatorKey, name: 'Razi', email: 'razi@island.local', housePos, houseColor };
         transitionToConfig();
       } catch (e) {
         errEl.textContent = 'Connection error. Please try again.';
@@ -669,7 +1032,6 @@
       }
     }
 
-    // 1. SIGN UP HANDLER
     document.getElementById('btn-register').onclick = async () => {
       const nameInput = document.getElementById('su-name').value.trim();
       const emailInput = document.getElementById('su-email').value.trim().toLowerCase();
@@ -710,11 +1072,12 @@
           name: nameInput,
           email: emailInput,
           pass: passInput,
-          housePos: housePos
+          housePos: housePos,
+          houseColor: selectedHouseColor
         };
 
         await db.ref('users/' + userKey).set(newUserObj);
-        currentUser = { key: userKey, name: nameInput, email: emailInput, housePos };
+        currentUser = { key: userKey, name: nameInput, email: emailInput, housePos, houseColor: selectedHouseColor };
         transitionToConfig();
       } catch (e) {
         errEl.textContent = 'Network error connecting to server.';
@@ -724,7 +1087,6 @@
       btn.textContent = 'REGISTER & ENTER';
     };
 
-    // 2. SIGN IN HANDLER
     document.getElementById('btn-signin').onclick = async () => {
       const email = document.getElementById('li-email').value.trim().toLowerCase();
       const pass = document.getElementById('li-pass').value.trim();
@@ -757,7 +1119,13 @@
           return;
         }
 
-        currentUser = { key: userKey, name: user.name, email: user.email, housePos: user.housePos || { x: 0, z: 60 } };
+        currentUser = {
+          key: userKey,
+          name: user.name,
+          email: user.email,
+          housePos: user.housePos || { x: 0, z: 38 },
+          houseColor: user.houseColor || '#f8fafc'
+        };
         transitionToConfig();
       } catch (e) {
         errEl.textContent = 'Network error connecting to server.';
@@ -808,6 +1176,141 @@
       });
     });
 
+    // Expandable Round Mini-Map Toggle
+    const minimapWrapper = document.getElementById('minimap-wrapper');
+    const minimapLabel = document.getElementById('minimap-label');
+    const minimapCanvas = document.getElementById('minimap-canvas');
+    const mapCtx = minimapCanvas.getContext('2d');
+    let isMapExpanded = false;
+
+    minimapWrapper.addEventListener('click', (e) => {
+      e.stopPropagation();
+      isMapExpanded = !isMapExpanded;
+      minimapWrapper.classList.toggle('expanded', isMapExpanded);
+      minimapLabel.textContent = isMapExpanded ? 'TAP TO SHRINK' : 'MAP';
+    });
+
+    function drawMiniMap() {
+      const w = 210, h = 210;
+      const cx = w / 2, cy = h / 2;
+      mapCtx.clearRect(0, 0, w, h);
+
+      // Ocean background
+      mapCtx.fillStyle = '#075985';
+      mapCtx.fillRect(0, 0, w, h);
+
+      // Scale: expanded shows wider island view, compact shows close neighborhood
+      const scale = isMapExpanded ? 0.65 : 1.15;
+
+      function toMap(wx, wz) {
+        return {
+          x: cx + (wx - player.x) * scale,
+          y: cy + (wz - player.z) * scale
+        };
+      }
+
+      // Island landmass circle approximation
+      const islandPt = toMap(0, 0);
+      mapCtx.fillStyle = '#2d6a4f';
+      mapCtx.beginPath();
+      mapCtx.arc(islandPt.x, islandPt.y, 480 * scale, 0, Math.PI * 2);
+      mapCtx.fill();
+
+      // Roads on map
+      mapCtx.strokeStyle = '#334155';
+      mapCtx.lineWidth = Math.max(3, 6 * scale);
+      const rWest = toMap(SCHOOL_POS.x + 10, 60);
+      const rEast = toMap(HOSPITAL_POS.x - 10, 60);
+      mapCtx.beginPath();
+      mapCtx.moveTo(rWest.x, rWest.y);
+      mapCtx.lineTo(rEast.x, rEast.y);
+      mapCtx.stroke();
+
+      const rNorth = toMap(0, PITCH_POS.z + 14);
+      const rSouth = toMap(0, 102);
+      mapCtx.beginPath();
+      mapCtx.moveTo(rNorth.x, rNorth.y);
+      mapCtx.lineTo(rSouth.x, rSouth.y);
+      mapCtx.stroke();
+
+      // Football Pitch
+      const pPt = toMap(PITCH_POS.x, PITCH_POS.z);
+      mapCtx.fillStyle = '#22c55e';
+      mapCtx.fillRect(pPt.x - 12 * scale, pPt.y - 17 * scale, 24 * scale, 34 * scale);
+
+      // School Marker (S)
+      const sPt = toMap(SCHOOL_POS.x, SCHOOL_POS.z);
+      mapCtx.fillStyle = '#facc15';
+      mapCtx.fillRect(sPt.x - 7, sPt.y - 7, 14, 14);
+      mapCtx.fillStyle = '#000';
+      mapCtx.font = 'bold 10px sans-serif';
+      mapCtx.textAlign = 'center';
+      mapCtx.textBaseline = 'middle';
+      mapCtx.fillText('S', sPt.x, sPt.y);
+
+      // Hospital Marker (H)
+      const hPt = toMap(HOSPITAL_POS.x, HOSPITAL_POS.z);
+      mapCtx.fillStyle = '#ef4444';
+      mapCtx.fillRect(hPt.x - 7, hPt.y - 7, 14, 14);
+      mapCtx.fillStyle = '#fff';
+      mapCtx.fillText('H', hPt.x, hPt.y);
+
+      // Player Houses
+      houseDoors.forEach(hd => {
+        const dPt = toMap(hd.x, hd.z - 2.5);
+        mapCtx.fillStyle = '#cbd5e1';
+        mapCtx.fillRect(dPt.x - 4, dPt.y - 4, 8, 8);
+      });
+
+      // Remote Online Friends (Green Dots)
+      Object.keys(remotePlayers).forEach(key => {
+        const rp = remotePlayers[key];
+        const fPt = toMap(rp.mesh.position.x, rp.mesh.position.z);
+        mapCtx.fillStyle = '#34d399';
+        mapCtx.beginPath();
+        mapCtx.arc(fPt.x, fPt.y, 5, 0, Math.PI * 2);
+        mapCtx.fill();
+      });
+
+      // Local Player Pointer in Center
+      mapCtx.save();
+      mapCtx.translate(cx, cy);
+      mapCtx.rotate(-player.yaw);
+      mapCtx.fillStyle = '#38bdf8';
+      mapCtx.beginPath();
+      mapCtx.moveTo(0, -7);
+      mapCtx.lineTo(5, 6);
+      mapCtx.lineTo(-5, 6);
+      mapCtx.closePath();
+      mapCtx.fill();
+      mapCtx.restore();
+    }
+
+    // Jump & Emotes
+    document.getElementById('jump-btn').addEventListener('click', () => {
+      if (player.onGround && player.mode !== 'drone') {
+        player.vy = 11.5;
+        player.onGround = false;
+      }
+    });
+
+    const btnWave = document.getElementById('btn-wave');
+    const btnDance = document.getElementById('btn-dance');
+
+    btnWave.addEventListener('click', () => {
+      player.emote = (player.emote === 'wave') ? 'none' : 'wave';
+      player.emoteTimer = 4.0;
+      btnWave.classList.toggle('active', player.emote === 'wave');
+      btnDance.classList.remove('active');
+    });
+
+    btnDance.addEventListener('click', () => {
+      player.emote = (player.emote === 'dance') ? 'none' : 'dance';
+      player.emoteTimer = 6.0;
+      btnDance.classList.toggle('active', player.emote === 'dance');
+      btnWave.classList.remove('active');
+    });
+
     document.getElementById('btn-enter-world').addEventListener('click', () => {
       if (document.documentElement.requestFullscreen) {
         document.documentElement.requestFullscreen().catch(() => {});
@@ -831,31 +1334,38 @@
 
         updateUIMode();
         document.getElementById('loading').style.display = 'none';
-        viewsToggleBtn.style.display = 'flex';
+        document.getElementById('top-hud').style.display = 'flex';
+        minimapWrapper.style.display = 'block';
       }, 60);
     });
 
     function updateUIMode() {
       const joystickUI = document.getElementById('joystick-ui');
       const nameTagEl = document.getElementById('name-tag');
-      const lookHint = document.getElementById('look-hint');
+      const actionControls = document.getElementById('action-controls');
 
       if (player.mode === 'drone') {
         joystickUI.style.display = 'none';
         nameTagEl.style.display = 'none';
-        lookHint.style.display = 'none';
+        actionControls.style.display = 'none';
       } else if (player.mode === 'fp') {
         joystickUI.style.display = 'flex';
         nameTagEl.style.display = 'none';
-        lookHint.style.display = 'block';
+        actionControls.style.display = 'flex';
       } else {
         joystickUI.style.display = 'flex';
-        lookHint.style.display = 'block';
+        actionControls.style.display = 'flex';
       }
     }
 
     const keys = {};
-    window.addEventListener('keydown', e => keys[e.code] = true);
+    window.addEventListener('keydown', e => {
+      keys[e.code] = true;
+      if (e.code === 'Space' && player.onGround && player.mode !== 'drone') {
+        player.vy = 11.5;
+        player.onGround = false;
+      }
+    });
     window.addEventListener('keyup', e => keys[e.code] = false);
 
     let joystickVector = { x: 0, y: 0 }, joyTouchId = null;
@@ -896,10 +1406,10 @@
 
     function updateJoystick(px, py) {
       const vp = getViewportSize();
-      const cx = 24 + 55;
-      const cy = vp.height - 24 - 55;
+      const cx = 22 + 53;
+      const cy = vp.height - 22 - 53;
       let dx = px - cx, dy = py - cy;
-      const dist = Math.hypot(dx, dy), maxR = 38;
+      const dist = Math.hypot(dx, dy), maxR = 36;
       if (dist > maxR) { dx = (dx / dist) * maxR; dy = (dy / dist) * maxR; }
       joystickThumb.style.transform = `translate(${dx}px, ${dy}px)`;
       joystickVector = { x: dx / maxR, y: dy / maxR };
@@ -937,13 +1447,44 @@
       }
     });
 
+    function animateCharacterLimbs(mesh, isMoving, emote, timeSec) {
+      const ud = mesh.userData;
+      if (!ud) return;
+      if (isMoving) {
+        const swing = Math.sin(timeSec * 11) * 0.55;
+        ud.leftLeg.rotation.x = swing;
+        ud.rightLeg.rotation.x = -swing;
+        ud.leftArm.rotation.x = -swing * 0.8;
+        ud.rightArm.rotation.x = swing * 0.8;
+        ud.rightArm.rotation.z = 0;
+      } else {
+        ud.leftLeg.rotation.x = 0;
+        ud.rightLeg.rotation.x = 0;
+        ud.leftArm.rotation.x = 0;
+        ud.rightArm.rotation.x = 0;
+        ud.rightArm.rotation.z = 0;
+      }
+
+      if (emote === 'wave') {
+        ud.rightArm.rotation.z = Math.PI - 0.35 + Math.sin(timeSec * 10) * 0.35;
+      } else if (emote === 'dance') {
+        ud.leftArm.rotation.z = -2.4 + Math.sin(timeSec * 8) * 0.5;
+        ud.rightArm.rotation.z = 2.4 - Math.sin(timeSec * 8) * 0.5;
+        ud.leftLeg.rotation.x = Math.sin(timeSec * 8) * 0.3;
+        ud.rightLeg.rotation.x = -Math.sin(timeSec * 8) * 0.3;
+      }
+    }
+
     const clock = new THREE.Clock();
     const nameTagEl = document.getElementById('name-tag');
+    const coinCountEl = document.getElementById('coin-count');
     let droneAngle = 0;
+    let elapsedTotal = 0;
 
     function animate() {
       requestAnimationFrame(animate);
       const dt = Math.min(clock.getDelta(), 0.1);
+      elapsedTotal += dt;
 
       if (!worldBuilt) {
         renderer.render(scene, camera);
@@ -952,11 +1493,65 @@
 
       const vp = getViewportSize();
 
+      // Gentle Day/Night Lighting Cycle
+      const dayCycle = (Math.sin(elapsedTotal * 0.035) + 1) * 0.5; // 0 = night, 1 = noon
+      sunLight.intensity = 0.35 + dayCycle * 1.9;
+      hemiLight.intensity = 0.25 + dayCycle * 0.55;
+      skyColor.setRGB(0.04 + dayCycle * 0.44, 0.07 + dayCycle * 0.70, 0.16 + dayCycle * 0.81);
+      scene.fog.color.copy(skyColor);
+      if (campfireLight) {
+        campfireLight.intensity = (1.3 - dayCycle) * 3.0 + Math.sin(elapsedTotal * 14) * 0.3;
+      }
+
+      // Auto-swing house doors when any player is close
+      houseDoors.forEach(hd => {
+        let nearDoor = Math.hypot(player.x - hd.x, player.z - hd.z) < 4.5;
+        if (!nearDoor) {
+          Object.keys(remotePlayers).forEach(k => {
+            const rp = remotePlayers[k];
+            if (Math.hypot(rp.mesh.position.x - hd.x, rp.mesh.position.z - hd.z) < 4.5) nearDoor = true;
+          });
+        }
+        const targetAngle = nearDoor ? -Math.PI * 0.55 : 0;
+        hd.openAngle += (targetAngle - hd.openAngle) * 8 * dt;
+        hd.pivot.rotation.y = hd.openAngle;
+      });
+
+      // Spin & collect coins
+      coinsList.forEach(c => {
+        if (c.collected) return;
+        c.mesh.rotation.y += 2.5 * dt;
+        if (Math.hypot(player.x - c.x, player.z - c.z) < 2.2) {
+          c.collected = true;
+          c.mesh.visible = false;
+          player.coins += 1;
+          coinCountEl.textContent = player.coins;
+        }
+      });
+
+      // Football kick & sync
+      if (footballMesh) {
+        const distBall = Math.hypot(player.x - footballMesh.position.x, player.z - footballMesh.position.z);
+        if (distBall < 1.5) {
+          const kx = footballMesh.position.x - player.x;
+          const kz = footballMesh.position.z - player.z;
+          const klen = Math.hypot(kx, kz) || 1;
+          ballTarget.x = Math.max(-11, Math.min(11, footballMesh.position.x + (kx / klen) * 6));
+          ballTarget.z = Math.max(PITCH_POS.z - 16, Math.min(PITCH_POS.z + 16, footballMesh.position.z + (kz / klen) * 6));
+          db.ref('football').set({ x: Math.round(ballTarget.x * 10) / 10, z: Math.round(ballTarget.z * 10) / 10 });
+        }
+        footballMesh.position.x += (ballTarget.x - footballMesh.position.x) * 6 * dt;
+        footballMesh.position.z += (ballTarget.z - footballMesh.position.z) * 6 * dt;
+        footballMesh.position.y = getElevation(footballMesh.position.x, footballMesh.position.z) + 0.55;
+      }
+
+      let isMoving = false;
       if (player.mode !== 'drone') {
         const forwardInput = -joystickVector.y + (keys['KeyW'] || keys['ArrowUp'] ? 1 : 0) - (keys['KeyS'] || keys['ArrowDown'] ? 1 : 0);
         const strafeInput = joystickVector.x + (keys['KeyD'] || keys['ArrowRight'] ? 1 : 0) - (keys['KeyA'] || keys['ArrowLeft'] ? 1 : 0);
 
         if (forwardInput !== 0 || strafeInput !== 0) {
+          isMoving = true;
           const sinY = Math.sin(player.yaw);
           const cosY = Math.cos(player.yaw);
           const moveX = (-sinY * forwardInput + cosY * strafeInput);
@@ -968,9 +1563,32 @@
           avatar.rotation.y = Math.atan2(moveX, moveZ);
         }
 
-        player.y = Math.max(getElevation(player.x, player.z), -0.3);
+        // Gravity & Jump physics
+        const groundY = Math.max(getElevation(player.x, player.z), -0.3);
+        if (!player.onGround) {
+          player.y += player.vy * dt;
+          player.vy -= 28 * dt;
+          if (player.y <= groundY) {
+            player.y = groundY;
+            player.vy = 0;
+            player.onGround = true;
+          }
+        } else {
+          player.y = groundY;
+        }
+
+        if (player.emote !== 'none') {
+          player.emoteTimer -= dt;
+          if (player.emoteTimer <= 0) {
+            player.emote = 'none';
+            btnWave.classList.remove('active');
+            btnDance.classList.remove('active');
+          }
+        }
+
         avatar.position.set(player.x, player.y, player.z);
         avatar.visible = (player.mode === 'tp');
+        animateCharacterLimbs(avatar, isMoving, player.emote, elapsedTotal);
 
         if (player.mode === 'tp') {
           const headPos = new THREE.Vector3(player.x, player.y + 2.35, player.z);
@@ -1000,19 +1618,22 @@
         }
       } else {
         droneAngle += 0.16 * dt;
-        camera.position.set(Math.cos(droneAngle) * 180, 95, Math.sin(droneAngle) * 180);
-        camera.lookAt(0, 10, 0);
+        camera.position.set(Math.cos(droneAngle) * 140, 85, 40 + Math.sin(droneAngle) * 140);
+        camera.lookAt(0, 10, 45);
         avatar.visible = false;
         nameTagEl.style.display = 'none';
       }
 
+      // Remote players update + proximity chat check
       const nearbyPlayers = [];
       Object.keys(remotePlayers).forEach((key) => {
         const rp = remotePlayers[key];
+        const moveDelta = Math.hypot(rp.targetX - rp.mesh.position.x, rp.targetZ - rp.mesh.position.z);
         rp.mesh.position.x += (rp.targetX - rp.mesh.position.x) * 10 * dt;
         rp.mesh.position.y += (rp.targetY - rp.mesh.position.y) * 10 * dt;
         rp.mesh.position.z += (rp.targetZ - rp.mesh.position.z) * 10 * dt;
         rp.mesh.rotation.y = rp.targetYaw;
+        animateCharacterLimbs(rp.mesh, moveDelta > 0.05, rp.emote, elapsedTotal);
 
         const rHeadPos = new THREE.Vector3(rp.mesh.position.x, rp.mesh.position.y + 2.35, rp.mesh.position.z);
         rHeadPos.project(camera);
@@ -1039,6 +1660,8 @@
         proximityChatEl.style.display = 'none';
       }
 
+      drawMiniMap();
+
       const now = performance.now();
       if (currentUser && now - lastSyncTime > 160) {
         lastSyncTime = now;
@@ -1047,6 +1670,7 @@
           y: Math.round(player.y * 100) / 100,
           z: Math.round(player.z * 100) / 100,
           yaw: Math.round(avatar.rotation.y * 100) / 100,
+          emote: player.emote,
           updatedAt: firebase.database.ServerValue.TIMESTAMP
         });
       }
